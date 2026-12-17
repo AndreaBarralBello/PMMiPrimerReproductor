@@ -1,11 +1,11 @@
 package com.example.miprimerreproductor;
 
-import static com.example.miprimerreproductor.AdaptadorCanciones.listaCancionesAdaptador;
-
 import android.annotation.SuppressLint;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
@@ -20,7 +20,6 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
@@ -52,6 +51,21 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     SeekBar barra;
     RecyclerView rvCanciones;
     static TextView txtCancionActual;
+    SeekBar sbBarrita;
+
+    private Handler handler = new Handler(Looper.getMainLooper());
+    private Runnable actualizarProgreso = new Runnable() {
+        @Override
+        public void run() {
+            if (mediaPlayer != null && mediaPlayer.isPlaying()) {
+                // Obtiene el milisegundo actual y actualiza el SeekBar
+                int posicionActual = mediaPlayer.getCurrentPosition();
+                sbBarrita.setProgress(posicionActual);
+            }
+            // Vuelve a ejecutar este bloque en 500 milisegundos
+            handler.postDelayed(this, 500);
+        }
+    };
 
 
     @SuppressLint("MissingInflatedId")
@@ -71,9 +85,10 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         btnContinuar = findViewById(R.id.btnContinuar);
         btnParar = findViewById(R.id.btnParar);
         btnPausa = findViewById(R.id.btnPausa);
-        barra = findViewById(R.id.barra);
+        barra = findViewById(R.id.sbBarrita);
         rvCanciones = findViewById(R.id.rvCanciones);
         txtCancionActual = findViewById(R.id.txtCancionActual);
+        sbBarrita = findViewById(R.id.sbBarrita);
 
 
 
