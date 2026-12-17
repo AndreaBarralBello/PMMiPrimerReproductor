@@ -71,20 +71,14 @@ public class AdaptadorCanciones extends RecyclerView.Adapter<AdaptadorCanciones.
 
     @Override
     public int getItemCount() {
-        return listaCancionesAdaptador.size();
+        return listaCancionesAdaptador == null ? 0 : listaCancionesAdaptador.size();
     }
-
 
     //VIEWHOLDER
     public static class ViewHolder extends RecyclerView.ViewHolder{
-
         //Atributos
         TextView txtTituloCancion;
         ImageView imCancion;
-
-
-        //Constructor
-
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);

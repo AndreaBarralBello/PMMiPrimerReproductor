@@ -20,6 +20,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
@@ -66,6 +67,8 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             handler.postDelayed(this, 500);
         }
     };
+
+
 
 
     @SuppressLint("MissingInflatedId")
@@ -147,7 +150,9 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             Uri rutaCancion = Uri.parse("http://dam2.colexio-karbo.com:7000/canciones"+txtCancionActual.getText());
             mediaPlayer = MediaPlayer.create(this, rutaCancion);
             mediaPlayer.start();
-//            btnPlay.setEnabled(false);
+
+            handler.post(actualizarProgreso);
+           btnPlay.setEnabled(false);
         }
     }
 
@@ -197,37 +202,45 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 
 
     private void cargarCanciones() {
-        //Creo la cola
+        Log.e("Andrea", "== cargarCanciones() INICIO ==");
+
         RequestQueue queue = Volley.newRequestQueue(this);
 
         JsonArrayRequest request = new JsonArrayRequest(
+                Request.Method.GET,
                 "http://dam2.colexio-karbo.com:7000/2025-27/moncho/canciones.php",
+                null,
                 new Response.Listener<JSONArray>() {
                     @Override
                     public void onResponse(JSONArray respuesta) {
+                        Log.e("Andrea", "onResponse OK, canciones: " + respuesta.length());
                         try {
                             for (int i = 0; i < respuesta.length(); i++) {
-
                                 JSONObject cancionJson = respuesta.getJSONObject(i);
-                                Log.e("Andrea", cancionJson.getString("nombre"));
-                                listaCanciones.add(new Cancion(
-                                        cancionJson.getString("nombre")
-                                ));
+                                Log.e("Andrea", "JSON item " + i + ": " + cancionJson.toString());
+                                listaCanciones.add(new Cancion(cancionJson.getString("nombre")));
                             }
                         } catch (JSONException ex) {
-
+                            Log.e("Andrea", "Error JSON", ex);
                         }
-                        rvCanciones.getAdapter().notifyDataSetChanged();
+                        Log.e("Andrea", "listaCanciones.size = " + listaCanciones.size());
+                        if (rvCanciones.getAdapter() != null) {
+                            rvCanciones.getAdapter().notifyDataSetChanged();
+                            Log.e("Andrea", "notifyDataSetChanged llamado");
+                        } else {
+                            Log.e("Andrea", "ADAPTADOR ES NULL");
+                        }
                     }
-
                 },
-
                 new Response.ErrorListener() {
                     @Override
                     public void onErrorResponse(VolleyError error) {
+                        Log.e("Andrea", "Error Volley", error);
                     }
-
                 });
+
+        queue.add(request);
+        Log.e("Andrea", "queue.add(request) llamado");
     }
 
     @Override
