@@ -1,18 +1,23 @@
 package com.example.miprimerreproductor;
 
+import static com.example.miprimerreproductor.AdaptadorCanciones.listaCancionesAdaptador;
+
 import android.annotation.SuppressLint;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.SeekBar;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.volley.Request;
@@ -45,7 +50,9 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     Button btnParar;
 
     SeekBar barra;
-    RecyclerView recyclerView;
+    RecyclerView rvCanciones;
+    static TextView txtCancionActual;
+
 
     @SuppressLint("MissingInflatedId")
     @Override
@@ -65,7 +72,8 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         btnParar = findViewById(R.id.btnParar);
         btnPausa = findViewById(R.id.btnPausa);
         barra = findViewById(R.id.barra);
-        recyclerView = findViewById(R.id.recyclerView);
+        rvCanciones = findViewById(R.id.rvCanciones);
+        txtCancionActual = findViewById(R.id.txtCancionActual);
 
 
 
@@ -74,12 +82,13 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         btnParar.setOnClickListener((View.OnClickListener) this);
         btnPausa.setOnClickListener((View.OnClickListener) this);
 
-        adapter = new AdaptadorCanciones(listaCanciones, new AdaptadorCanciones()
-                .OnCancionClickListener(){
-            @Override
-            public void onCancionclick(Cancion cancion){}
-        });
+   rvCanciones.setLayoutManager(new LinearLayoutManager(this));
+   rvCanciones.setAdapter(new AdaptadorCanciones(listaCanciones, this));
 
+
+
+
+   cargarCanciones();
     }
 
 
@@ -116,12 +125,15 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     }
 
     private void ponMusica() {
-        //si esta sonando se para
-        mediaPlayer = null;
-        mediaPlayer = MediaPlayer.create(this, RUTA_MUSICA);
-        mediaPlayer.start();
 
-        btnPlay.setEnabled(false);
+        if (!txtCancionActual.getText().equals("Ninguna canción seleccionada")) {
+            //si esta sonando se para
+            mediaPlayer = null;
+            Uri rutaCancion = Uri.parse("http://dam2.colexio-karbo.com:7000/canciones"+txtCancionActual.getText());
+            mediaPlayer = MediaPlayer.create(this, rutaCancion);
+            mediaPlayer.start();
+//            btnPlay.setEnabled(false);
+        }
     }
 
     private void continuarMusica() {
@@ -168,46 +180,45 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         }
     }
 
-  //Creo la cola
-    RequestQueue queue = Volley.newRequestQueue(this);
 
-    JsonArrayRequest request = new JsonArrayRequest(
-            Request.Method.GET,
-            RUTA_MUSICA,
-            null,
-            new Response.Listener<JSONArray>() {
-                @Override
-                public void onResponse(JSONArray respuesta) {
-                    try {
-                        for (int i = 0; i < respuesta.length(); i++) {
+    private void cargarCanciones() {
+        //Creo la cola
+        RequestQueue queue = Volley.newRequestQueue(this);
 
-                            JSONObject cancionJson = respuesta.getJSONObject(i);
-                            String nombre = cancionJson.getString("nombre");
-                            String url = cancionJson.getString("url");
+        JsonArrayRequest request = new JsonArrayRequest(
+                "http://dam2.colexio-karbo.com:7000/2025-27/moncho/canciones.php",
+                new Response.Listener<JSONArray>() {
+                    @Override
+                    public void onResponse(JSONArray respuesta) {
+                        try {
+                            for (int i = 0; i < respuesta.length(); i++) {
 
-                            listaCanciones.add(new Cancion(nombre, url));
+                                JSONObject cancionJson = respuesta.getJSONObject(i);
+                                Log.e("Andrea", cancionJson.getString("nombre"));
+                                listaCanciones.add(new Cancion(
+                                        cancionJson.getString("nombre")
+                                ));
+                            }
+                        } catch (JSONException ex) {
 
                         }
-
-                    } catch (JSONException ex) {
-
+                        rvCanciones.getAdapter().notifyDataSetChanged();
                     }
 
-                }
-                adaptador.notifyDataChanged();
-            },
+                },
 
-            new Respose.ErrorListener(){
-                @Override
-                public void onErrorResponse(VolleyError error){}
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                    }
 
-            }
+                });
+    }
 
-
-    );
-
-
-
-
-
+    @Override
+    public void onCancionClick(Cancion cancion, int position) {
+        txtCancionActual.setText(cancion.getNombre());
+        playPosicion = 0;
+        ponMusica();
+    }
 }

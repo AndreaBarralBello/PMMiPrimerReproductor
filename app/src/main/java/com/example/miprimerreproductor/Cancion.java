@@ -10,6 +10,9 @@ public class Cancion {
         this.url = url;
     }
 
+    public Cancion(String nombre) {
+        this.nombre = nombre;
+    }
 
     public String getNombre() {
         return nombre;

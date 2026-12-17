@@ -1,5 +1,6 @@
 package com.example.miprimerreproductor;
 
+import android.annotation.SuppressLint;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
+
 //El ViewHolder está dentro del adaptador (AdaptadorCanciones)
 
 public class AdaptadorCanciones extends RecyclerView.Adapter<AdaptadorCanciones.ViewHolder> {
@@ -19,14 +21,19 @@ public class AdaptadorCanciones extends RecyclerView.Adapter<AdaptadorCanciones.
     //una canción
     public interface  OnCancionClickListener{
         void onCancionClick (Cancion cancion, int position);
+
     }
 
     //Atributos la lista de canciones
-    List<Cancion> listaCanciones;
+    public static List<Cancion> listaCancionesAdaptador;
     OnCancionClickListener listener;
 
+    public AdaptadorCanciones(List<Cancion> listaCanciones) {
+        this.listaCancionesAdaptador = listaCanciones;
+    }
+
     public AdaptadorCanciones(List<Cancion> listaCanciones, OnCancionClickListener listener) {
-        this.listaCanciones = listaCanciones;
+        this.listaCancionesAdaptador = listaCanciones;
         this.listener = listener;
     }
 
@@ -45,27 +52,26 @@ public class AdaptadorCanciones extends RecyclerView.Adapter<AdaptadorCanciones.
     }
 
     @Override
-    public void onBindViewHolder(@NonNull AdaptadorCanciones.ViewHolder holder, int position) {
-
-        Cancion item = listaCanciones.get(position);
-
+    public void onBindViewHolder(@NonNull AdaptadorCanciones.ViewHolder holder, @SuppressLint("RecyclerView") int position)  {
+        Cancion item = listaCancionesAdaptador.get(position);
         holder.txtTituloCancion.setText(item.getNombre());
 
-        holder.imCancion.setOnClickListener(new View.OnClickListener() {
+        View.OnClickListener click = new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if(listener != null){
+                if (listener != null) {
                     listener.onCancionClick(item, position);
                 }
             }
-        });
+        };
 
-
+        holder.txtTituloCancion.setOnClickListener(click);
+        holder.imCancion.setOnClickListener(click);
     }
 
     @Override
     public int getItemCount() {
-        return listaCanciones.size();
+        return listaCancionesAdaptador.size();
     }
 
 
@@ -82,8 +88,8 @@ public class AdaptadorCanciones extends RecyclerView.Adapter<AdaptadorCanciones.
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
-            this.txtTituloCancion = txtTituloCancion;
-            this.imCancion = imCancion;
+            this.txtTituloCancion = itemView.findViewById(R.id.txtTituloCancion);
+            this.imCancion = itemView.findViewById(R.id.imCancion);
         }
     }
 }
