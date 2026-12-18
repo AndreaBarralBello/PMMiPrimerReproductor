@@ -17,6 +17,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewTreeLifecycleOwner;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -81,6 +82,9 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
+
+
+
         });
 
 
@@ -93,6 +97,8 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         txtCancionActual = findViewById(R.id.txtCancionActual);
         sbBarrita = findViewById(R.id.sbBarrita);
 
+        sbBarrita.setEnabled(false);
+
 
 
         btnPlay.setOnClickListener((View.OnClickListener) this);
@@ -103,10 +109,30 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
    rvCanciones.setLayoutManager(new LinearLayoutManager(this));
    rvCanciones.setAdapter(new AdaptadorCanciones(listaCanciones, this));
 
+ sbBarrita.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+     @Override
+     public void onProgressChanged(SeekBar seekBar, int progress, boolean b) {
 
 
 
-   cargarCanciones();
+     }
+
+     @Override
+     public void onStartTrackingTouch(SeekBar seekBar) {
+
+     }
+
+     @Override
+     public void onStopTrackingTouch(SeekBar seekBar) {
+
+     }
+
+ });
+
+
+
+
+        cargarCanciones();
     }
 
 
@@ -128,7 +154,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         }
         if(btnParar==view){
             try{
-                paraMusica();
+                paraMusica(true);
             }catch (Exception e){
                 e.printStackTrace();
             }
@@ -149,7 +175,21 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             mediaPlayer = null;
             Uri rutaCancion = Uri.parse("http://dam2.colexio-karbo.com:7000/canciones"+txtCancionActual.getText());
             mediaPlayer = MediaPlayer.create(this, rutaCancion);
+            sbBarrita.setMax(mediaPlayer.getDuration());
+            sbBarrita.setEnabled(true);
+
+            mediaPlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+                @Override
+                public void onCompletion(MediaPlayer mp) {
+                    try{
+                        paraMusica(true);
+                    }catch(Exception e){
+                        e.printStackTrace();
+                    }
+                }
+            });
             mediaPlayer.start();
+            Log.d("Andrea", ""+mediaPlayer.getDuration());
 
             handler.post(actualizarProgreso);
            btnPlay.setEnabled(false);
@@ -173,11 +213,14 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         }
     }
 
-    private void paraMusica() {
-        if((mediaPlayer != null) && (mediaPlayer != null)){
+    private void paraMusica(boolean termina) {
+        if(termina){
             playPosicion = 0;
             mediaPlayer.pause();
             btnPlay.setEnabled(true);
+            btnPlay.setEnabled(true);
+            btnContinuar.setEnabled(false);
+            btnPausa.setEnabled(false);
 
         }
 

@@ -66,7 +66,7 @@ public class AdaptadorCanciones extends RecyclerView.Adapter<AdaptadorCanciones.
         };
 
         holder.txtTituloCancion.setOnClickListener(click);
-        holder.imCancion.setOnClickListener(click);
+
     }
 
     @Override
@@ -78,12 +78,12 @@ public class AdaptadorCanciones extends RecyclerView.Adapter<AdaptadorCanciones.
     public static class ViewHolder extends RecyclerView.ViewHolder{
         //Atributos
         TextView txtTituloCancion;
-        ImageView imCancion;
+
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             this.txtTituloCancion = itemView.findViewById(R.id.txtTituloCancion);
-            this.imCancion = itemView.findViewById(R.id.imCancion);
+
         }
     }
 }
