@@ -173,7 +173,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         if (!txtCancionActual.getText().equals("Ninguna canción seleccionada")) {
             //si esta sonando se para
             mediaPlayer = null;
-            Uri rutaCancion = Uri.parse("http://dam2.colexio-karbo.com:7000/canciones"+txtCancionActual.getText());
+            Uri rutaCancion = Uri.parse("http://dam2.colexio-karbo.com:7000/canciones/"+txtCancionActual.getText());
             mediaPlayer = MediaPlayer.create(this, rutaCancion);
             sbBarrita.setMax(mediaPlayer.getDuration());
             sbBarrita.setEnabled(true);
